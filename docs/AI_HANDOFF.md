@@ -7,7 +7,7 @@ Cập nhật 2026-11-25. Repository độc lập: `thanhtran2005isme-art/MilkSho
 - `apps/web`: React, TypeScript, Vite; chỉ giữ route Admin; giao diện khách hàng đã gỡ.
 - `apps/api`: NestJS 11, Prisma 7, MariaDB, REST/JWT/RBAC. Port mặc định 5300.
 - `database/MilkShop_MariaDB.sql`: schema 57 bảng tương thích, tạo database milkshop độc lập, không DROP dữ liệu; seed danh mục/sản phẩm sữa. Runtime từ chối database khác. Seed Admin bằng npm run backend:db:seed-admin.
-- `run.bat` và `scripts/run-all.bat`: khởi động API và Web Admin độc lập, sau đó kiểm tra health. Web mở /admin/login trên port cố định 5173; lỗi health không chặn FE.
+- `run.bat` và `scripts/run-all.bat`: khởi động API và Web Admin độc lập, sau đó kiểm tra health. Web chạy trực tiếp Vite qua Node.js trên 127.0.0.1:5173; lỗi health không chặn FE. API generate Prisma + build TypeScript trực tiếp rồi chạy dist/main.js, không dùng watch. Launcher mở /admin/login sau bước kiểm tra health tối đa 180 giây.
 - Không còn ứng dụng Mobile/Expo hoặc launcher tương ứng. CI Web, test API và final-cutover contract đã được điều chỉnh theo phạm vi mới.
 - Gỡ giao diện bán hàng công khai, các trang Admin CMS, ví, chat, giao vận, đánh giá và bộ sưu tập; giữ khuyến mãi/mã giảm giá. Một số service backend và schema cũ vẫn giữ vì liên quan đơn hàng, test và dữ liệu. Hồ sơ Admin dùng phiên nhân viên; chỉnh sửa nhân viên qua module nhân sự. Các quy tắc nghiệp vụ đang có tiếp tục được giữ.
 
@@ -45,3 +45,6 @@ Hai route mới `/admin/inventory/lots` và `/admin/pos`. Phiếu nhập mới b
 Form và danh sách sản phẩm dùng thương hiệu, dung tích, khối lượng, hương vị, mã vạch, đơn vị; không hiển thị size/màu/SEO. Thuộc tính là giá trị gợi ý theo 5 nhóm. Kho phân biệt tồn vật lý/tồn lô/hết hạn/có thể bán/chênh lệch; cảnh báo hiển thị lô thực tế. Đơn hàng mặc định POS, có bộ lọc đơn online cũ. Báo cáo POS tính giá vốn từ PhanBoLoBan, lợi nhuận gộp và giá trị hàng hết hạn/đã hủy. Cài đặt chỉ giữ thông tin cửa hàng và liên kết vận hành. Migration catalog_reports cần chạy sau lots_pos; giữ dữ liệu cũ. Giá trị hủy trước migration chưa biết số lượng không tính vào thiệt hại đã ghi nhận.
 
 - Health kiểm tra cột nghiệp vụ sữa, không chỉ bảng/quyền. POS trả 503 có hướng dẫn cập nhật khi truy vấn lỗi do thiếu schema. Nút các trang MilkShop có chiều rộng theo nhãn, nút xác nhận POS rộng toàn giỏ hàng.
+
+## Sửa launcher Windows (2026-12-03)
+Máy kiểm thử gặp npm run tự thoát và NestJS watch báo spawn EPERM; chạy Node.js trực tiếp đã hoạt động theo xác nhận của người dùng. Launcher chuyển sang CLI JavaScript trực tiếp, giữ npm chỉ để cài dependencies khi thiếu, build API mỗi lần chạy và không thay đổi database. Regression contract được cập nhật. Cần xác nhận runtime launcher mới trên Windows.

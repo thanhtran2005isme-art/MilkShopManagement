@@ -17,9 +17,9 @@ if not exist "%API%\.env" (
   pause
   exit /b 1
 )
-where npm >nul 2>&1
+where node.exe >nul 2>&1
 if errorlevel 1 (
-  echo [LOI] Khong tim thay npm trong PATH.
+  echo [LOI] Khong tim thay Node.js trong PATH.
   pause
   exit /b 1
 )
@@ -33,16 +33,34 @@ if not defined IMAGE_INDEXER_ENABLED set "IMAGE_INDEXER_ENABLED=false"
 
 pushd "%API%"
 set "NEED_INSTALL=0"
-if not exist "node_modules\.bin\nest.cmd" set "NEED_INSTALL=1"
+if not exist "node_modules\prisma\build\index.js" set "NEED_INSTALL=1"
+if not exist "node_modules\typescript\bin\tsc" set "NEED_INSTALL=1"
+if not exist "node_modules\@nestjs\core\package.json" set "NEED_INSTALL=1"
 if not exist "node_modules\@nestjs\swagger\package.json" set "NEED_INSTALL=1"
 if "%NEED_INSTALL%"=="1" (
   echo [SETUP] Dang cai/cap nhat Node API dependencies...
+  where npm >nul 2>&1
+  if errorlevel 1 goto :error
   call npm install
   if errorlevel 1 goto :error
 )
 
-echo [NODE] Starting NestJS API on PORT from .env ^(default 5300^)...
-call npm run start:dev
+echo [BUILD] Generating Prisma client...
+node.exe "node_modules\prisma\build\index.js" generate
+if errorlevel 1 goto :error
+
+echo [BUILD] Compiling NestJS API...
+node.exe "node_modules\typescript\bin\tsc" -p tsconfig.build.json
+if errorlevel 1 goto :error
+
+if not exist "dist\main.js" (
+  echo [LOI] Khong tim thay dist\main.js sau khi build.
+  cmd /c exit 1
+  goto :error
+)
+
+echo [NODE] Starting NestJS API on PORT from .env ^(default 5300^), no watch...
+node.exe "dist\main.js"
 if errorlevel 1 goto :error
 popd
 endlocal

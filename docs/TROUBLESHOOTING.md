@@ -14,3 +14,10 @@
 - Nếu báo lỗi Unknown column MaVach/KhoiLuongG/SoLuongHuy: sao lưu DB và import migration 20261125_milkshop_catalog_reports.sql sau migration lots_pos. Không DROP database.
 
 - POS HTTP 500 trên CSDL cũ: `/health` kiểm tra cả `missingColumns` (ví dụ SanPham.MaVach); hai migration `20261125_milkshop_lots_pos.sql` và `20261125_milkshop_catalog_reports.sql` cần được import theo thứ tự. Nếu `/health` ok nhưng API vẫn 500, xem stack trace ở cửa sổ Backend; không sửa hoặc xóa dữ liệu theo phỏng đoán.
+
+## npm run tự thoát hoặc NestJS watch báo spawn EPERM
+
+- Cập nhật cả thư mục scripts từ main. Launcher mới chạy trực tiếp Node.js, không dùng npm run hoặc NestJS watch để khởi động. npm chỉ dùng khi cần cài dependencies.
+- Nếu vẫn lỗi, kiểm tra `where node`, `where npm`, `node -v`, `npm -v` và log hai cửa sổ. Khuyến nghị Node.js 22 LTS (>=22.12). Kiểm tra Protection history nếu Windows chặn tiến trình; không tắt bảo vệ toàn hệ thống.
+- Nếu thiếu dependency, chạy npm --prefix apps/api ci và npm --prefix apps/web ci từ thư mục gốc với lockfile hiện có. Nếu npm cảnh báo install-scripts, xem các package bị chặn trước khi cho phép script cần thiết; không dùng npm audit fix --force để xử lý lỗi khởi chạy.
+- API build lại mỗi lần chạy; health timeout 180 giây. Nếu chưa sẵn sàng, xem lỗi Prisma/TypeScript hoặc /health. Không xóa .env, không reset database.

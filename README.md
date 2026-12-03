@@ -18,7 +18,15 @@ Web Admin React/Vite + NestJS/Prisma + MariaDB. Không còn Mobile và website k
    run.bat
    ```
    Seed tạo RBAC và tài khoản Admin bằng BCrypt; chạy lại không thay mật khẩu tài khoản đã tồn tại. Sau khi seed, có thể xóa MILKSHOP_ADMIN_PASSWORD khỏi .env.
-6. `run.bat` mở hai cửa sổ BE/FE độc lập, Vite tự mở trang đăng nhập Admin. Nếu API chưa sẵn sàng, launcher hiển thị cảnh báo nhưng không chặn FE. Kiểm tra http://localhost:5300/health (status ok, 57 bảng), http://localhost:5300/docs và http://localhost:5173/admin/login.
+6. `run.bat` mở hai cửa sổ BE/FE độc lập, launcher mở trang đăng nhập Admin sau bước kiểm tra health (có thể cần tải lại trang nếu Vite còn khởi động). Nếu API chưa sẵn sàng, launcher hiển thị cảnh báo nhưng không chặn FE. Kiểm tra http://localhost:5300/health (status ok, 57 bảng), http://localhost:5300/docs và http://localhost:5173/admin/login.
+
+## Khởi chạy ổn định trên Windows
+
+- Khuyến nghị Node.js 22 LTS (từ 22.12) và XAMPP MySQL.
+- `run.bat` tự generate Prisma client, biên dịch TypeScript và chạy `dist/main.js` trực tiếp bằng Node.js; không dùng NestJS watch hoặc npm run để khởi động API.
+- Web chạy trực tiếp Vite qua Node.js trên 127.0.0.1:5173, không dùng npm run hoặc Vite --open. Launcher mở URL bằng Windows sau bước kiểm tra health, tối đa 180 giây. Có thể mở http://localhost:5173/admin/login sớm hơn.
+- Sau khi sửa mã backend, khởi động lại để build mới. Không cần import lại SQL hay tạo lại Admin nếu database đang hoạt động.
+- Nếu npm install lỗi hoặc xuất hiện spawn EPERM, xem docs/TROUBLESHOOTING.md. Không tự động nâng cấp dependency hay xóa dữ liệu.
 
 ## Phạm vi hiện tại
 

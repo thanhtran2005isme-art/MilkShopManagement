@@ -143,6 +143,25 @@ test("run.bat mở BE và Web Admin độc lập trước khi kiểm tra health"
   const health = all.indexOf("wait-node-health.ps1");
   assert.ok(startApi >= 0 && startWeb > startApi && health > startWeb);
   assert.match(web, /call npm install/);
-  assert.match(web, /call npm run dev -- --host localhost --port 5173 --strictPort --open \/admin\/login/);
+  assert.match(web, /node\.exe "node_modules\\vite\\bin\\vite\.js" --host 127\.0\.0\.1 --port 5173 --strictPort/);
+  assert.doesNotMatch(web, /call npm run dev|--open\b/);
+  assert.match(all, /start "" "http:\/\/localhost:5173\/admin\/login"/);
+  assert.match(all, /-TimeoutSeconds 180/);
   assert.match(web, /if errorlevel 1 goto :error/);
+});
+
+test("launcher API build trực tiếp và không dùng Nest watch hoặc npm run", () => {
+  const api = readRepo("scripts/run-node-api.bat");
+  const generate = 'node.exe "node_modules\\prisma\\build\\index.js" generate';
+  const compile = 'node.exe "node_modules\\typescript\\bin\\tsc" -p tsconfig.build.json';
+  const start = 'node.exe "dist\\main.js"';
+  const a = api.indexOf(generate);
+  const b = api.indexOf(compile);
+  const c = api.indexOf(start);
+  assert.ok(a >= 0 && b > a && c > b);
+  for (const command of [generate, compile, start]) {
+    assert.ok(api.replace(/\r\n/g, "\n").includes(command + "\nif errorlevel 1 goto :error"));
+  }
+  assert.doesNotMatch(api, /call npm run|nest start --watch|prisma (?:migrate|db push)/);
+  assert.match(api, /call npm install/);
 });
