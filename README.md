@@ -1,5 +1,5 @@
 # MilkShopManagement
-
+...
 Web Admin React/Vite + NestJS/Prisma + MariaDB. Không còn Mobile và website khách hàng.
 
 ## Khởi tạo database trên Windows / XAMPP
